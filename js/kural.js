@@ -1,5 +1,5 @@
 // Oyun kuralları: ekrandan bağımsız, testler de bunu kullanır
-import { SAHNE, ILK, TEMPO } from './sahneler.js?v=1';
+import { SAHNE, ILK, TEMPO } from './sahneler.js?v=2';
 export const ALAN = 720, SUT = 132, MET = 60, kol = c => (c - 2) * SUT, SINIR = 306;
 export const BOLGE = [
   { ad: 'Meridyen Gemisi', art: 'meridian', muz: 'meridian', m: 0, ton: [.05, .42, .45] }, { ad: 'Tuz Yük Gemisi', art: 'saltworks', muz: 'saltworks', m: 300, ton: [.05, .33, .35] },
@@ -33,9 +33,25 @@ export const GEL = {
   aki: { ad: 'Akıntı', art: 'card-4', o: '', b: ' sn sürer', d: n => (3 + n * .3).toFixed(1).replace('.', ',').replace(',0', '') }, alt: { ad: 'Altın kesesi', art: 'card-10', o: '', b: ' fazla altın', d: n => '%' + n * 8 },
   kal: { ad: 'Başlangıç kalkanı', art: 'card-9', en: 3, d: n => `${n} kalkanla başla` }, kar: { ad: 'Hazır kart', art: 'pass', en: 3, d: n => `${n} kartla başla` } };
 export const enSv = k => GEL[k].en || 8, fiyat = (k, n) => GEL[k].en ? [800, 3000, 9000][n] : [150, 300, 550, 900, 1400, 2100, 3200, 4800][n];
-export const DALGIC = [
-  { id: 'mina', ad: 'Mina', kart: 'mik', f: 0 }, { id: 'nautilus', ad: 'Nautilus', kart: 'kab', f: 1500 }, { id: 'bell', ad: 'Çan', kart: 'can', f: 4000 },
-  { id: 'luma', ad: 'Luma', kart: 'aki', f: 9000 }, { id: 'prism', ad: 'Prizma', kart: 'pri', f: 18000 }, { id: 'drift', ad: 'Sürük', kart: 'ayi', f: 30000 }];
+export const DALGIC = [{ id: 'mina', ad: 'Mina', kart: 'mik' }, { id: 'nautilus', ad: 'Nautilus', kart: 'kab' }, { id: 'bell', ad: 'Çan', kart: 'can' }, { id: 'luma', ad: 'Luma', kart: 'aki' }, { id: 'prism', ad: 'Prizma', kart: 'pri' }, { id: 'drift', ad: 'Sürük', kart: 'ayi' }];
+// Altıncıdan sonra birleştirme sonsuza dek sürer: aynı çizimler yeni renk ve adla, kartı 2 yıldızla başlar
+const EKAD = ['Kor', 'Menekşe', 'Selene', 'Işık', 'Opal', 'Koy'], EKRENK = [[1, .72, .6], [.86, .72, 1.05], [.78, .95, 1.1], [1.1, 1, .66], [.8, 1.1, .92], [.68, .9, 1.05]];
+export const tanim = t => t < 6 ? { ...DALGIC[t], t } : { ...DALGIC[3 + (t - 6) % 3], t, ad: EKAD[(t - 6) % 6] + ' ' + (t + 1), renk: EKRENK[(t - 6) % 6], iki: 1 };
+// Dalgıcın kendi gelişimi: seviye (dalarak artar) ve üç geliştirme
+export const yeniD = t => ({ t, sv: 1, xp: 0, n: 0, h: 0, k: 0 }), SVEN = 30, svXp = sv => 250 + sv * 150;
+export const DGEL = { n: { ad: 'Nefes', art: 'card-3', d: n => `+${n * 2} sn` }, h: { ad: 'Hız', art: 'card-2', d: n => `+%${String(n * 2.5).replace('.', ',')}` }, k: { ad: 'Kol boyu', art: 'card-5', d: n => `+%${n * 15} toplama alanı` } }, DEN = 8, dFiyat = n => [120, 220, 380, 600, 900, 1300, 1800, 2500][n];
+export const guc = d => ({ hava: Math.min(d.t, 12) * 3 + (d.sv - 1) * .5 + d.n * 2, hiz: d.h * .025, cek: d.k * 9, altin: d.t * .1 + (d.sv - 1) * .02 });
+export const xpVer = (d, x) => { let n = 0; if (d.sv >= SVEN) return 0; d.xp += Math.round(x); while (d.sv < SVEN && d.xp >= svXp(d.sv)) { d.xp -= svXp(d.sv); d.sv++; n++; } if (d.sv >= SVEN) d.xp = 0; return n; };
+// Birleştirme: aynı iki dalgıç bir üst dalgıç olur, ikisinin en iyi gelişimi korunur
+export const birles = (a, b) => { if (!a || !b || a === b || a.t !== b.t) return null; const u = a.sv > b.sv || a.sv === b.sv && a.xp >= b.xp ? a : b; return { t: a.t + 1, sv: u.sv, xp: u.xp, n: Math.max(a.n, b.n), h: Math.max(a.h, b.h), k: Math.max(a.k, b.k) }; };
+export const enUst = ek => Math.max(...ek.map(d => d.t)), alimT = ek => Math.max(0, enUst(ek) - 3), alimF = (ek, n) => Math.round(400 * Math.pow(2.1, alimT(ek)) * (1 + n * .12) / 50) * 50;
+// Dalış Pası: 15 basamak, ücretsiz yol + inci yolu. Bitince yenisi başlar, süresi yok
+export const PASN = 15, PASINCI = 8, pasXp = s => Math.round(s.der / 4 + s.kup * 3 + s.san * 5), adimXp = (no, i) => 90 + i * 22 + Math.min(no, 25) * 80;
+export const yeniPas = (no, ust, xp = 0) => ({ no, ust, xp, a: [], i: [], ac: 0 });
+export const pasDurum = p => { let x = p.xp, n = 0; while (n < PASN && x >= adimXp(p.no, n)) x -= adimXp(p.no, n++); return { n, x, g: n < PASN ? adimXp(p.no, n) : 0 }; };
+const YOL = { a: 'aDiaDasDiaDsaiU', i: 'iaDsaiDaisaDaiU' };
+export function pasOdul(p, i, y) { const c = YOL[y][i], t = Math.max(0, p.ust - 3), k = y === 'i' ? 2 : 1; return c === 'a' ? { tur: 'altin', n: Math.round((80 + i * 25) * k * (1 + p.no * .35) / 10) * 10 } : c === 'i' ? { tur: 'inci', n: y === 'i' ? 2 : 1 } : c === 's' ? { tur: 'sv', n: k } : { tur: 'dalgic', t: t + (c === 'U' ? 1 : 0) }; }
+export const pasAlinir = p => { const n = pasDurum(p).n, L = []; for (let i = 0; i < n; i++) { if (!p.a.includes(i)) L.push(['a', i]); if (p.ac && !p.i.includes(i)) L.push(['i', i]); } return L; };
 // Görevler: üçü bitince sandık açılır, kalıcı altın çarpanı %5 artar
 const G = [['der', 1, [120, 220, 350, 500, 700, 950, 1250, 1600], n => `Tek dalışta ${n} metre in`], ['alt', 0, [80, 250, 500, 900, 1500, 2500, 4000, 6000], n => `Toplam ${n} altın topla`], ['kup', 0, [8, 20, 35, 50, 70, 95, 125, 160], n => `${n} kupa topla`],
   ['krt', 1, [2, 3, 5, 6, 8, 9, 11, 13], n => `Tek dalışta ${n} kart seç`], ['aki', 0, [2, 5, 8, 12, 16, 22, 30, 40], n => `${n} kez akıntıya gir`], ['hav', 0, [3, 8, 14, 20, 28, 38, 50, 65], n => `${n} hava baloncuğu al`],
@@ -47,10 +63,10 @@ export const gorevler = s => SET[s % 4].map(i => { const [k, tek, h, y] = G[i], 
 export const sandik = s => ({ altin: 120 + s * 60, inci: 1 });
 
 const kopar = (l, r) => l[r() * l.length | 0];
-export function dalis({ up = {}, kart, ilk = 0, r = Math.random, sv = 0 } = {}) {
-  const D = { t: 0, y: 0, x: 0, hx: 0, vx: 0, v: 0, L: [], id: 0, yaz: 0, sira: 0, tur: -1, son: [], up, k: {}, kmb: [], altin: 0, kupa: 0, kn: 2, kartN: 0, kal: up.kal || 0, inv: 0, yav: 0, aki: 0, kop: 0, ay: 0, tekN: 0, ev: [], st: 'dal', ilk, r, z: { kal: 0, ay: 0, gir: 0 }, canN: 0, yuz: 1, ikinci: 0, dev: 0, hiz: 0, sv,
+export function dalis({ up = {}, kart, kartSv = 1, g = { hava: 0, hiz: 0, cek: 0 }, ilk = 0, r = Math.random, sv = 0 } = {}) {
+  const D = { t: 0, y: 0, x: 0, hx: 0, vx: 0, v: 0, L: [], id: 0, yaz: 0, sira: 0, tur: -1, son: [], up, k: {}, kmb: [], altin: 0, kupa: 0, kn: 2, kartN: 0, kal: up.kal || 0, inv: 0, yav: 0, aki: 0, kop: 0, ay: 0, tekN: 0, ev: [], st: 'dal', ilk, r, z: { kal: 0, ay: 0, gir: 0 }, canN: 0, yuz: 1, ikinci: 0, dev: 0, hiz: 0, sv, g,
     s: { der: 0, alt: 0, alt1: 0, kup: 0, krt: 0, aki: 0, hav: 0, kac: 0, kmb: 0, san: 0, tmz: 0, dal: 1, inci: 0 }, carp: 0 };
-  D.havaEn = 30 + (up.hava || 0) * 3; D.hava = D.havaEn; if (kart) { D.k[kart] = 1; D.ilkKart = kart; } D.yaz = 760; D.bek = up.kar || 0; return D;
+  D.havaEn = 30 + (up.hava || 0) * 3 + g.hava; D.hava = D.havaEn; if (kart) { D.k[kart] = kartSv; D.ilkKart = kart; } D.yaz = 760; D.bek = up.kar || 0; return D;
 }
 export const sev = m => Math.min(4, m / 170 | 0);
 const rnd = (D, l) => kopar(l, D.r);
@@ -67,7 +83,7 @@ function dose(D) { // sıradaki sahneyi döşe
   D.yaz += h * (L > 2 ? 1.6 : 2.2);
 }
 const ekle = (D, t, x, at, o) => { const e = { id: ++D.id, t, x, hx: x, at, ...o }; D.L.push(e); return e; };
-export const hizH = D => (300 + 290 * (1 - Math.exp(-D.t / 100))) * (1 + (D.k.pal || 0) * .08);
+export const hizH = D => (300 + 290 * (1 - Math.exp(-D.t / 100))) * (1 + (D.k.pal || 0) * .08 + D.g.hiz);
 export const engel = e => e.t === 'mayin' || e.t === 'deniz' || e.t === 'kaya';
 const TOP = { altin: 62, kupa: 74, kizil: 78, hava: 82, akinti: 88, inci: 74, sandik: 82 };
 export function carpar(e, x, y, r = 32) { const dy = e.at - y; if (e.t === 'kaya') { const ic = Math.max(0, Math.abs(dy) - 34), kn = e.yon < 0 ? kol(e.n - 1) + 50 : kol(5 - e.n) - 50, dx = e.yon < 0 ? Math.max(0, x - kn) : Math.max(0, kn - x); return dx * dx + ic * ic < r * r * .8; } const R = (e.t === 'deniz' ? 40 : 46) + r, dx = e.x - x; return dx * dx + dy * dy < R * R * .82; }
@@ -99,7 +115,7 @@ export function adim(D, dt) { // hx: parmağın istediği yer
   if (D.st !== 'dal') return; D.t += dt; const m0 = D.y / MET | 0, k = D.k; D.hx = Math.max(-SINIR, Math.min(SINIR, D.hx)); const hed = (D.hx - D.x) * (1 - Math.exp(-dt * 17)), mx = 1900 * dt, x0 = D.x; D.x += Math.max(-mx, Math.min(mx, hed)); D.vx = (D.x - x0) / dt;
   const akt = D.aki > 0 || D.ay > 0 || D.inv > 0, ist = hizH(D) * (D.aki > 0 ? 1.75 : 1) * (D.yav > 0 ? .5 : 1); D.v += (ist - D.v) * (1 - Math.exp(-dt * (D.aki > 0 ? 3 : 2.2))); D.y += D.v * dt; const m = D.y / MET; D.s.der = m | 0; if (!D.carp) D.s.tmz = m | 0;
   if (k.kes && (m | 0) / 100 >> 0 > (m0 / 100 >> 0)) { const n = [10, 20, 35][k.kes - 1]; alt(D, n); D.ev.push(['kese', n]); }
-  D.hava -= dt * (1 + Math.min(4, m / 1600)) * (1 - (k.tup ? [.15, .27, .38][k.tup - 1] : 0)) * (D.aki > 0 ? .4 : 1);
+  D.hava -= dt * (1 + m / 1600 + Math.max(0, m - 1500) / 900) * (1 - (k.tup ? [.15, .27, .38][k.tup - 1] : 0)) * (D.aki > 0 ? .4 : 1);
   for (const q of ['inv', 'yav', 'aki', 'ay']) if (D[q] > 0) { D[q] = Math.max(0, D[q] - dt); if (!D[q]) { D.ev.push([q + '-bitti']); if (q === 'aki' || q === 'ay') D.inv = Math.max(D.inv, .9); } }
   if (D.kop > 0) { D.kop -= dt; if (D.kop <= 0) kac(D); }
   if (k.kal && D.kal < 1) { D.z.kal += dt; if (D.z.kal >= [22, 16, 11][k.kal - 1]) { D.z.kal = 0; D.kal = 1; D.ev.push(['kalkan']); } }
@@ -107,7 +123,7 @@ export function adim(D, dt) { // hx: parmağın istediği yer
   if (sur(D, 'Altın Girdabı')) { D.z.gir += dt; if (D.z.gir >= 12) { D.z.gir = 0; let n = 0; D.L.forEach(e => { if (e.t === 'altin' && e.at < D.y + 1100) { e.cek = 1; n++; } }); D.ev.push(['girdap', n]); } }
   if (D.hava <= 0) { if (sur(D, 'İkinci Nefes') && !D.ikinci) { D.ikinci = 1; D.hava = Math.min(D.havaEn, 15); D.ev.push(['ikinci']); } else { D.hava = 0; D.st = 'bitti'; D.neden = 'hava'; D.ev.push(['nefes']); return; } }
   while (D.yaz < D.y + 1700) dose(D);
-  const R = 62 + (k.mik ? [110, 170, 240][k.mik - 1] : 0) + (D.aki > 0 ? 130 : 0); D.cekR = R;
+  const R = 62 + D.g.cek + (k.mik ? [110, 170, 240][k.mik - 1] : 0) + (D.aki > 0 ? 130 : 0); D.cekR = R;
   for (const e of D.L) { if (e.al) continue; if (e.sal) e.x = e.hx + Math.sin(e.f + e.at * .004 + D.y * .0045) * e.sal;
     const dx = D.x - e.x, dy = D.y - e.at, d = Math.hypot(dx, dy);
     if (engel(e)) { if (e.at < D.y + 200 && e.at > D.y - 200 && carpar(e, D.x, D.y)) { if (D.aki > 0 && sur(D, 'Torpido')) vur(D, e); else if (!akt) { vur(D, e); if (D.st !== 'dal') return; } } continue; }

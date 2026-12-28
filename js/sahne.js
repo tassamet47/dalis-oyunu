@@ -1,5 +1,5 @@
 // Çizim: tek WebGL sahnesi. Bütün parçalar tek dokuda toplanır, su arka planı ayrı gölgelendiriciyle çizilir
-import { ALAN, SUT, MET, BOLGE, bolge, kol, engel, DALGIC, KART } from './kural.js?v=4';
+import { ALAN, SUT, MET, BOLGE, bolge, kol, engel, DALGIC, KART } from './kural.js?v=5';
 const V0 = `attribute vec2 p;attribute vec2 u;attribute vec4 c;attribute vec4 w;uniform vec2 S;varying vec2 U;varying vec4 C;varying vec4 W;void main(){U=u;C=c;W=w;gl_Position=vec4(p.x/S.x*2.-1.,1.-p.y/S.y*2.,0.,1.);}`,
   F0 = `precision mediump float;uniform sampler2D T;varying vec2 U;varying vec4 C;varying vec4 W;void main(){float k=1.-W.x;vec4 t=texture2D(T,vec2(U.x+W.y*k*k*sin(W.x*4.2+W.z),U.y));float a=C.a;gl_FragColor=vec4(t.rgb*C.rgb*a,t.a*a*(1.-W.w));}`,
   V1 = `attribute vec2 p;varying vec2 U;void main(){U=p*.5+.5;gl_Position=vec4(p,0.,1.);}`,

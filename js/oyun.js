@@ -1,5 +1,5 @@
-import * as K from './kural.js?v=8'; import * as C from './sahne.js?v=8';
-import * as I from './ilerleme.js?v=8'; import { tanit, modKur } from './ek.js?v=8';
+import * as K from './kural.js?v=9'; import * as C from './sahne.js?v=9';
+import * as I from './ilerleme.js?v=9'; import { tanit, modKur } from './ek.js?v=9';
 const { KART, KOMBO, GEL, DGEL, BOLGE, MET } = K, el = i => document.getElementById(i), ek = n => Math.floor(n).toLocaleString('tr-TR'), KEY = 'bubblepocket-dive:v2', img = n => `<img src="img/${n}.webp" alt="" draggable="false">`;
 const bos = () => ({ altin: 0, inci: 1, rek: 0, up: {}, ek: null, ak: 0, alim: 0, pas: null, gs: 0, gp: [0, 0, 0], dal: 0, ses: 1, muz: 1, kmb: [], ogr: {} }); let S; try { S = { ...bos(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = bos(); } if (!S.ek?.length) { const e = S.acik || ['mina']; S.ek = K.DALGIC.map((d, t) => e.includes(d.id) ? K.yeniD(t) : 0).filter(Boolean); if (!S.ek.length) S.ek = [K.yeniD(0)]; S.ak = Math.max(0, S.ek.findIndex(d => K.DALGIC[d.t].id === S.d)); } if (!S.ek[S.ak]) S.ak = 0; delete S.acik; delete S.d; S.pas ||= K.yeniPas(0, K.enUst(S.ek)); const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 const carpan = () => (1 + (S.up.alt || 0) * .08) * (1 + S.gs * .05) * (1 + K.guc(akt()).altin) * I.kaz(); const akt = () => S.ek[S.ak], dalgic = () => K.tanim(akt().t);

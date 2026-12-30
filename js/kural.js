@@ -1,5 +1,5 @@
 // Oyun kuralları: ekrandan bağımsız, testler de bunu kullanır
-import { SAHNE, ILK, TEMPO } from './sahneler.js?v=6';
+import { SAHNE, ILK, TEMPO } from './sahneler.js?v=7';
 export const ALAN = 720, SUT = 132, MET = 60, kol = c => (c - 2) * SUT, SINIR = 306;
 export const BOLGE = [
   { ad: 'Meridyen Gemisi', art: 'meridian', muz: 'meridian', m: 0, ton: [.05, .42, .45] }, { ad: 'Tuz Yük Gemisi', art: 'saltworks', muz: 'saltworks', m: 300, ton: [.05, .33, .35] },

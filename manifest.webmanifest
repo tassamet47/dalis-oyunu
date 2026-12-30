@@ -1,7 +1,7 @@
 {
  "name": "Bubblepocket Dive: Dalış Oyunu",
  "short_name": "Bubblepocket",
- "description": "Altın topla, kart seç, köpekbalığından kaç.",
+ "description": "Cebini altınla doldur, patlamadan yukarı yolla.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

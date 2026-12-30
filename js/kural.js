@@ -1,5 +1,5 @@
 // Oyun kuralları: ekrandan bağımsız, testler de bunu kullanır
-import { SAHNE, ILK, TEMPO } from './sahneler.js?v=7';
+import { SAHNE, ILK, TEMPO } from './sahneler.js?v=8';
 export const ALAN = 720, SUT = 132, MET = 60, kol = c => (c - 2) * SUT, SINIR = 306;
 export const BOLGE = [
   { ad: 'Meridyen Gemisi', art: 'meridian', muz: 'meridian', m: 0, ton: [.05, .42, .45] }, { ad: 'Tuz Yük Gemisi', art: 'saltworks', muz: 'saltworks', m: 300, ton: [.05, .33, .35] },
@@ -64,8 +64,8 @@ export const sandik = s => ({ altin: 120 + s * 60, inci: 1 });
 
 const kopar = (l, r) => l[r() * l.length | 0];
 export function dalis({ up = {}, kart, kartSv = 1, g = { hava: 0, hiz: 0, cek: 0 }, ilk = 0, r = Math.random, sv = 0 } = {}) {
-  const D = { t: 0, y: 0, x: 0, hx: 0, vx: 0, v: 0, L: [], id: 0, yaz: 0, sira: 0, tur: -1, son: [], up, k: {}, kmb: [], altin: 0, kupa: 0, kn: 2, kartN: 0, kal: up.kal || 0, inv: 0, yav: 0, aki: 0, kop: 0, ay: 0, tekN: 0, ev: [], st: 'dal', ilk, r, z: { kal: 0, ay: 0, gir: 0 }, canN: 0, yuz: 1, ikinci: 0, dev: 0, hiz: 0, sv, g,
-    s: { der: 0, alt: 0, alt1: 0, kup: 0, krt: 0, aki: 0, hav: 0, kac: 0, kmb: 0, san: 0, tmz: 0, dal: 1, inci: 0 }, carp: 0, siy: 0 };
+  const D = { t: 0, y: 0, x: 0, hx: 0, vx: 0, v: 0, cep: 0, cepK: 0, cepP: 0, esya: [], br: 0, bx: 0, by: 0, iz: [], gel: [], it: 0, gon: 0, enCep: 0, L: [], id: 0, yaz: 0, sira: 0, tur: -1, son: [], up, k: {}, kmb: [], altin: 0, kupa: 0, kn: 2, kartN: 0, kal: up.kal || 0, inv: 0, yav: 0, aki: 0, kop: 0, ay: 0, tekN: 0, ev: [], st: 'dal', ilk, r, z: { kal: 0, ay: 0, gir: 0 }, canN: 0, yuz: 1, ikinci: 0, dev: 0, hiz: 0, sv, g,
+    s: { der: 0, alt: 0, alt1: 0, kup: 0, krt: 0, aki: 0, hav: 0, kac: 0, kmb: 0, san: 0, tmz: 0, dal: 1, inci: 0 }, carp: 0 };
   D.havaEn = 30 + (up.hava || 0) * 3 + g.hava; D.hava = D.havaEn; if (kart) { D.k[kart] = kartSv; D.ilkKart = kart; } D.yaz = 760; D.bek = up.kar || 0; return D;
 }
 export const sev = m => Math.min(4, m / 170 | 0);
@@ -91,14 +91,19 @@ const sur = (D, k) => D.kmb.includes(k), alt = (D, n) => { D.altin += n; D.s.alt
 export const kupaEn = n => Math.min(8, 2 + n);
 function al(D, e, ikiz) {
   e.al = 1; const k = D.k;
-  if (e.t === 'altin') { const n = (1 + (k.eld || 0)) * (D.ay > 0 && sur(D, 'Ay İkizleri') ? 2 : 1); alt(D, n); D.ev.push(['altin', e, n, ikiz]); if (k.can && ++D.canN >= [30, 24, 18][k.can - 1]) { D.canN = 0; can(D); } }
-  else if (e.t === 'kupa') { D.kupa++; D.s.kup++; D.ev.push(['kupa', e]); } else if (e.t === 'kizil') { D.s.kup++; const ls = Object.keys(k).filter(i => k[i] < 3); if (ls.length) { const i = rnd(D, ls); kartAl(D, i, 1); D.ev.push(['kizil', e, i]); } else { alt(D, 40); D.ev.push(['altin', e, 40]); } }
+  if (e.t === 'altin') { const n = (1 + (k.eld || 0)) * (D.ay > 0 && sur(D, 'Ay İkizleri') ? 2 : 1); if (e.v) { koy(D, 'coin', e.v, 1); } else koy(D, 'coin', n, 1); D.ev.push(['altin', e, n, ikiz]); if (k.can && ++D.canN >= [30, 24, 18][k.can - 1]) { D.canN = 0; can(D); } }
+  else if (e.t === 'kupa') { D.cepK++; koy(D, 'bronze', 0, 2); D.s.kup++; D.ev.push(['kupa', e]); } else if (e.t === 'kizil') { D.s.kup++; const ls = Object.keys(k).filter(i => k[i] < 3); if (ls.length) { const i = rnd(D, ls); kartAl(D, i, 1); D.ev.push(['kizil', e, i]); } else { koy(D, 'coin', 40, 4); D.ev.push(['altin', e, 40]); } }
   else if (e.t === 'hava') { const n = 8 + (D.up.bal || 0) * .5 + (k.bal || 0) * 2; D.hava = Math.min(D.havaEn, D.hava + n); D.s.hav++; D.ev.push(['hava', e, n]); }
-  else if (e.t === 'akinti') { D.aki = 3 + (D.up.aki || 0) * .3 + (k.aki || 0); D.akiT = D.aki; D.s.aki++; D.ev.push(['akinti', e]); } else if (e.t === 'inci') { D.s.inci++; D.ev.push(['inci', e]); } else if (e.t === 'sandik') { const n = 15 + Math.min(60, D.y / MET / 20 | 0); alt(D, n); D.s.san++; D.ev.push(['sandik', e, n]); }
+  else if (e.t === 'akinti') { D.aki = 3 + (D.up.aki || 0) * .3 + (k.aki || 0); D.akiT = D.aki; D.s.aki++; D.ev.push(['akinti', e]); } else if (e.t === 'inci') { D.s.inci++; D.ev.push(['inci', e]); } else if (e.t === 'sandik') { const n = 15 + Math.min(60, D.y / MET / 20 | 0); koy(D, 'collection', n, 8); D.s.san++; D.ev.push(['sandik', e, n]); }
 }
-// Sıyırma: engelin dibinden çarpmadan geçmek nefes ve altın verir, üst üste gelince büyür; çarpınca sıfırlanır
-export const SIY = 30, siyN = n => .4 + Math.min(n, 10) * .08;
-function siyir(D, e) { D.siy++; const n = siyN(D.siy); D.hava = Math.min(D.havaEn, D.hava + n); alt(D, 1 + (D.siy / 5 | 0)); D.ev.push(['siyir', e, n, D.siy]); }
+// Cep: toplananlar arkadan gelen baloncuğa girer. Büyüdükçe genişler ve yavaşlatır, gönderince altını katlanır ve karşılığında hava iner
+export const CEP = { esik: [12, 28, 48], kat: [.8, 1, 1.5, 2.2], hava: [0, 2.5, 7.5, 15], en: 5, r0: 46, r1: 104, carp: .72, yavas: .2, it: .75 };
+export const kademe = D => CEP.esik.filter(q => D.cepP >= q).length;
+function koy(D, t, n, p) { const o = kademe(D); D.cep += n; D.cepP += p; if (D.esya.length < 22) D.esya.push(t); D.enCep = Math.max(D.enCep, D.cep); const k = kademe(D); if (k > o) D.ev.push(['kademe', k]); }
+const bosalt = D => { D.cep = D.cepK = D.cepP = 0; D.esya = []; };
+export function gonder(D) { if (D.st !== 'dal' || D.cepP < CEP.en || D.gon > 0) return 0; const k = kademe(D), n = Math.round(D.cep * CEP.kat[k]), h = CEP.hava[k] || D.cepP * .08;
+  alt(D, n); D.ev.push(['gonder', { x: D.bx, r: D.br, esya: D.esya, k }, n, D.cepK]); D.gel.push({ t: 1.05, h, x: D.bx }); D.kupa += D.cepK; D.s.gon = (D.s.gon || 0) + 1; bosalt(D); D.gon = .35; D.it = CEP.it; if (k && D.kop > 0) kac(D); return n; }
+function sac(D) { if (!D.cepP) return; const n = Math.min(9, Math.round(D.cepP / 3)), v = D.cep / 3 / Math.max(1, n); D.ev.push(['sacildi', { x: D.bx, r: D.br, esya: D.esya }, D.cep]); for (let i = 0; i < n; i++) ekle(D, 'altin', Math.max(-264, Math.min(264, D.bx + (D.r() - .5) * 420)), D.y + 330 + i * 46, { v: Math.max(1, Math.round(v)) }); if (D.cepK) ekle(D, 'kupa', kol(1 + (D.r() * 3 | 0)), D.y + 620, {}); bosalt(D); }
 const patlat = (D, e, n) => { e.al = 1; for (let i = 0; i < n; i++) ekle(D, 'altin', e.x + (i - (n - 1) / 2) * 34, e.at + (i % 2) * 24, { cek: 1 }); D.ev.push(['patla', e]); };
 const gorunen = D => D.L.filter(e => !e.al && engel(e) && e.at > D.y - 260 && e.at < D.y + 1050);
 function can(D) { gorunen(D).forEach(e => patlat(D, e, e.t === 'kaya' ? 4 : 3)); if (sur(D, 'Hazine Çanı')) ekle(D, 'sandik', D.r() < .5 ? -132 : 132, D.y + 900, {}); D.ev.push(['can']); }
@@ -109,27 +114,29 @@ export function secenek(D) { // 3 kart: eş tamamlayan ve eldeki kartlar daha ol
 function vur(D, e) {
   if (D.aki > 0 && sur(D, 'Torpido')) { patlat(D, e, 5); return; }
   if (D.kal > 0) { D.kal--; D.inv = 1.4; D.z.kal = 0; D.ev.push(['kirildi', e]); if (sur(D, 'Dikenli Kabuk')) { if (D.kop > 0) kac(D); gorunen(D).filter(q => q.at < D.y + 700).forEach(q => patlat(D, q, 3)); } else if (e.t !== 'kaya') e.al = 1; return; }
-  D.siy = 0; D.carp++; if (D.kop > 0) { D.st = 'bitti'; D.neden = 'kopek'; D.ev.push(['yakalandi']); return; }
+  D.carp++; sac(D); if (D.kop > 0) { D.st = 'bitti'; D.neden = 'kopek'; D.ev.push(['yakalandi']); return; }
   D.kop = 7 - (D.k.kab ? [2, 3.5, 5][D.k.kab - 1] : 0); D.yav = 1; D.inv = 1.6; if (e.t !== 'kaya') e.al = 1; D.ev.push(['carpti', e]);
 }
-const kac = D => { D.kop = 0; D.s.kac++; D.ev.push(['kacti']); };
+function kac(D) { D.kop = 0; D.s.kac++; D.ev.push(['kacti']); };
 export function devam(D) { D.st = 'dal'; D.kop = 0; D.inv = 3; D.hava = Math.max(D.hava, D.havaEn * .6); D.dev++; D.L.forEach(e => { if (engel(e) && e.at > D.y - 200 && e.at < D.y + 700) e.al = 1; }); }
 export function adim(D, dt) { // hx: parmağın istediği yer
   if (D.st !== 'dal') return; D.t += dt; const m0 = D.y / MET | 0, k = D.k; D.hx = Math.max(-SINIR, Math.min(SINIR, D.hx)); const hed = (D.hx - D.x) * (1 - Math.exp(-dt * 17)), mx = 1900 * dt, x0 = D.x; D.x += Math.max(-mx, Math.min(mx, hed)); D.vx = (D.x - x0) / dt;
-  const akt = D.aki > 0 || D.ay > 0 || D.inv > 0, ist = hizH(D) * (D.aki > 0 ? 1.75 : 1) * (D.yav > 0 ? .5 : 1); D.v += (ist - D.v) * (1 - Math.exp(-dt * (D.aki > 0 ? 3 : 2.2))); D.y += D.v * dt; const m = D.y / MET; D.s.der = m | 0; if (!D.carp) D.s.tmz = m | 0;
+  const akt = D.aki > 0 || D.ay > 0 || D.inv > 0, ist = hizH(D) * (D.aki > 0 ? 1.75 : 1) * (D.yav > 0 ? .5 : 1) * (D.it > 0 ? 1.5 : 1) * (D.aki > 0 ? 1 : 1 - CEP.yavas * Math.min(1, D.cepP / CEP.esik[2])); D.v += (ist - D.v) * (1 - Math.exp(-dt * (D.aki > 0 ? 3 : 2.2))); D.y += D.v * dt; const m = D.y / MET; D.s.der = m | 0; if (!D.carp) D.s.tmz = m | 0;
   if (k.kes && (m | 0) / 100 >> 0 > (m0 / 100 >> 0)) { const n = [10, 20, 35][k.kes - 1]; alt(D, n); D.ev.push(['kese', n]); }
-  D.hava -= dt * (1 + m / 1600 + Math.max(0, m - 1500) / 900) * (1 - (k.tup ? [.15, .27, .38][k.tup - 1] : 0)) * (D.aki > 0 ? .4 : 1);
+  D.hava -= dt * (1.2 + m / 760 + Math.max(0, m - 1500) / 700) * (1 - (k.tup ? [.15, .27, .38][k.tup - 1] : 0)) * (D.aki > 0 ? .4 : 1);
+  D.iz.push([D.y, D.x]); while (D.iz.length > 2 && D.iz[1][0] < D.y - 320) D.iz.shift(); D.br += ((D.cepP ? CEP.r0 + (CEP.r1 - CEP.r0) * Math.min(1, D.cepP / CEP.esik[2]) : 0) - D.br) * (1 - Math.exp(-dt * 9)); D.by = D.y - 96 - D.br; { let i = D.iz.length - 1; while (i > 0 && D.iz[i][0] > D.by) i--; D.bx = D.iz[i][1]; }
+  if (D.gon > 0) D.gon -= dt; if (D.it > 0) D.it -= dt; for (const g of D.gel) if ((g.t -= dt) <= 0) { D.hava = Math.min(D.havaEn, D.hava + g.h); D.ev.push(['geldi', g]); } if (D.gel.length) D.gel = D.gel.filter(g => g.t > 0);
   for (const q of ['inv', 'yav', 'aki', 'ay']) if (D[q] > 0) { D[q] = Math.max(0, D[q] - dt); if (!D[q]) { D.ev.push([q + '-bitti']); if (q === 'aki' || q === 'ay') D.inv = Math.max(D.inv, .9); } }
   if (D.kop > 0) { D.kop -= dt; if (D.kop <= 0) kac(D); }
   if (k.kal && D.kal < 1) { D.z.kal += dt; if (D.z.kal >= [22, 16, 11][k.kal - 1]) { D.z.kal = 0; D.kal = 1; D.ev.push(['kalkan']); } }
   if (k.ayi) { D.z.ay += dt; if (D.z.ay >= [16, 13, 10][k.ayi - 1]) { D.z.ay = 0; D.ay = 3; D.ev.push(['ay']); } }
   if (sur(D, 'Altın Girdabı')) { D.z.gir += dt; if (D.z.gir >= 12) { D.z.gir = 0; let n = 0; D.L.forEach(e => { if (e.t === 'altin' && e.at < D.y + 1100) { e.cek = 1; n++; } }); D.ev.push(['girdap', n]); } }
-  if (D.hava <= 0) { if (sur(D, 'İkinci Nefes') && !D.ikinci) { D.ikinci = 1; D.hava = Math.min(D.havaEn, 15); D.ev.push(['ikinci']); } else { D.hava = 0; D.st = 'bitti'; D.neden = 'hava'; D.ev.push(['nefes']); return; } }
+  if (D.hava <= 0) { if (D.gel.length) D.hava = .01; else if (sur(D, 'İkinci Nefes') && !D.ikinci) { D.ikinci = 1; D.hava = Math.min(D.havaEn, 15); D.ev.push(['ikinci']); } else { D.hava = 0; D.st = 'bitti'; D.neden = 'hava'; D.ev.push(['nefes']); return; } }
   while (D.yaz < D.y + 1700) dose(D);
   const R = 62 + D.g.cek + (k.mik ? [110, 170, 240][k.mik - 1] : 0) + (D.aki > 0 ? 130 : 0); D.cekR = R;
   for (const e of D.L) { if (e.al) continue; if (e.sal) e.x = e.hx + Math.sin(e.f + e.at * .004 + D.y * .0045) * e.sal;
     const dx = D.x - e.x, dy = D.y - e.at, d = Math.hypot(dx, dy);
-    if (engel(e)) { if (e.at < D.y + 200 && e.at > D.y - 200 && carpar(e, D.x, D.y)) { if (D.aki > 0 && sur(D, 'Torpido')) vur(D, e); else if (!akt) { vur(D, e); if (D.st !== 'dal') return; } } else if (!e.gec && !akt) { if (Math.abs(e.at - D.y) < 150 && carpar(e, D.x, D.y, 32 + SIY)) e.yk = 1; } if (!e.gec && e.at < D.y - 110) { e.gec = 1; if (e.yk && !e.al && !akt) siyir(D, e); } continue; }
+    if (engel(e)) { if (e.at < D.y + 200 && e.at > D.y - 200 && carpar(e, D.x, D.y)) { if (D.aki > 0 && sur(D, 'Torpido')) vur(D, e); else if (!akt) { vur(D, e); if (D.st !== 'dal') return; } } else if (!akt && !e.al && D.cepP && Math.abs(e.at - D.by) < 200 && carpar(e, D.bx, D.by, D.br * CEP.carp)) { if (D.kal > 0) { D.kal--; D.z.kal = 0; D.inv = 1.4; D.ev.push(['kirildi', e, 1]); } else { sac(D); D.inv = Math.max(D.inv, .5); } } continue; }
     if (e.t === 'altin' && (e.cek || (d < R && R > 62))) { e.cek = (e.cek || 0) + dt; const h = (420 + e.cek * 2400 + D.v * .6) * dt; if (d < h + 40) { al(D, e); continue; } e.x += dx / d * h; e.at += dy / d * h; e.ac = Math.atan2(dy, dx); }
     if (d < TOP[e.t]) { al(D, e); continue; }
     if (k.pri && Math.hypot(-D.x - e.x, dy) < TOP[e.t] && (e.t === 'altin' || (k.pri > 1 && (e.t === 'kupa' || e.t === 'kizil')) || (k.pri > 2 && e.t === 'hava'))) al(D, e, 1);
@@ -140,8 +147,8 @@ export function adim(D, dt) { // hx: parmağın istediği yer
 export function sec(D, i) { const c = kartAl(D, i); D.st = 'dal'; D.sec = null; D.inv = Math.max(D.inv, 1.3); return c; }
 // Test oyuncusu: önündeki yolları dener. us 0..1 ustalık
 export function bot(D, us = .8, B = D.bt ||= { t: 0, x: 0 }) {
-  B.t -= .016; if (B.t > 0) return B.x; B.t = .34 - us * .27; let en = -1e9, ex = D.hx; const gor = 420 + us * 480;
+  B.hd ??= us > .75 ? 3 : us > .5 ? 2 : 1; const kd = kademe(D); if (kd >= B.hd || D.hava < 7 && D.cepP >= 8 || kd && D.kop > 0) gonder(D); B.t -= .016; if (B.t > 0) return B.x; B.t = .34 - us * .27; let en = -1e9, ex = D.hx; const gor = 420 + us * 480;
   for (let x = -SINIR; x <= SINIR; x += 34) { let p = -Math.abs(x - D.x) * .02; for (const e of D.L) { const dy = e.at - D.y; if (e.al || dy < -90 || dy > gor) continue; const yan = Math.max(0, Math.abs(x - D.x) - Math.max(0, dy) * 1.6); const hx = D.x + Math.sign(x - D.x) * Math.min(Math.abs(x - D.x), Math.max(0, dy + 40) * 2.2);
-      if (engel(e)) { if (carpar({ ...e, at: D.y + (dy < 60 ? 0 : 0) }, hx, D.y, 42)) p -= 2400 / (1 + Math.max(0, dy) / 160); } else { const f = Math.abs(e.x - hx); if (f < 60) p += ({ altin: 3, kupa: 26, kizil: 30, hava: D.hava < 22 ? 160 : 40, akinti: 24, inci: 30, sandik: 24 })[e.t] / (1 + Math.max(0, dy) / 300); } } if (p > en) { en = p; ex = x; } }
+      if (engel(e)) { if (carpar({ ...e, at: D.y }, hx, D.y, 42)) p -= 2400 / (1 + Math.max(0, dy) / 160); else if (D.cepP && carpar({ ...e, at: D.y }, hx, D.y, D.br * CEP.carp + 8)) p -= 900 / (1 + Math.max(0, dy) / 160); } else { const f = Math.abs(e.x - hx); if (f < 60) p += ({ altin: 3, kupa: 26, kizil: 30, hava: D.hava < 22 ? 160 : 40, akinti: 24, inci: 30, sandik: 24 })[e.t] / (1 + Math.max(0, dy) / 300); } } if (p > en) { en = p; ex = x; } }
   B.x = ex + (Math.random() - .5) * (1 - us) * 130; if (Math.random() < (1 - us) * .10) B.t += .45; return B.x;
 }

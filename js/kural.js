@@ -1,5 +1,5 @@
 // Oyun kuralları: ekrandan bağımsız, testler de bunu kullanır
-import { SAHNE, ILK, TEMPO } from './sahneler.js?v=5';
+import { SAHNE, ILK, TEMPO } from './sahneler.js?v=6';
 export const ALAN = 720, SUT = 132, MET = 60, kol = c => (c - 2) * SUT, SINIR = 306;
 export const BOLGE = [
   { ad: 'Meridyen Gemisi', art: 'meridian', muz: 'meridian', m: 0, ton: [.05, .42, .45] }, { ad: 'Tuz Yük Gemisi', art: 'saltworks', muz: 'saltworks', m: 300, ton: [.05, .33, .35] },
@@ -65,7 +65,7 @@ export const sandik = s => ({ altin: 120 + s * 60, inci: 1 });
 const kopar = (l, r) => l[r() * l.length | 0];
 export function dalis({ up = {}, kart, kartSv = 1, g = { hava: 0, hiz: 0, cek: 0 }, ilk = 0, r = Math.random, sv = 0 } = {}) {
   const D = { t: 0, y: 0, x: 0, hx: 0, vx: 0, v: 0, L: [], id: 0, yaz: 0, sira: 0, tur: -1, son: [], up, k: {}, kmb: [], altin: 0, kupa: 0, kn: 2, kartN: 0, kal: up.kal || 0, inv: 0, yav: 0, aki: 0, kop: 0, ay: 0, tekN: 0, ev: [], st: 'dal', ilk, r, z: { kal: 0, ay: 0, gir: 0 }, canN: 0, yuz: 1, ikinci: 0, dev: 0, hiz: 0, sv, g,
-    s: { der: 0, alt: 0, alt1: 0, kup: 0, krt: 0, aki: 0, hav: 0, kac: 0, kmb: 0, san: 0, tmz: 0, dal: 1, inci: 0 }, carp: 0 };
+    s: { der: 0, alt: 0, alt1: 0, kup: 0, krt: 0, aki: 0, hav: 0, kac: 0, kmb: 0, san: 0, tmz: 0, dal: 1, inci: 0 }, carp: 0, siy: 0 };
   D.havaEn = 30 + (up.hava || 0) * 3 + g.hava; D.hava = D.havaEn; if (kart) { D.k[kart] = kartSv; D.ilkKart = kart; } D.yaz = 760; D.bek = up.kar || 0; return D;
 }
 export const sev = m => Math.min(4, m / 170 | 0);
@@ -96,6 +96,9 @@ function al(D, e, ikiz) {
   else if (e.t === 'hava') { const n = 8 + (D.up.bal || 0) * .5 + (k.bal || 0) * 2; D.hava = Math.min(D.havaEn, D.hava + n); D.s.hav++; D.ev.push(['hava', e, n]); }
   else if (e.t === 'akinti') { D.aki = 3 + (D.up.aki || 0) * .3 + (k.aki || 0); D.akiT = D.aki; D.s.aki++; D.ev.push(['akinti', e]); } else if (e.t === 'inci') { D.s.inci++; D.ev.push(['inci', e]); } else if (e.t === 'sandik') { const n = 15 + Math.min(60, D.y / MET / 20 | 0); alt(D, n); D.s.san++; D.ev.push(['sandik', e, n]); }
 }
+// Sıyırma: engelin dibinden çarpmadan geçmek nefes ve altın verir, üst üste gelince büyür; çarpınca sıfırlanır
+export const SIY = 30, siyN = n => .4 + Math.min(n, 10) * .08;
+function siyir(D, e) { D.siy++; const n = siyN(D.siy); D.hava = Math.min(D.havaEn, D.hava + n); alt(D, 1 + (D.siy / 5 | 0)); D.ev.push(['siyir', e, n, D.siy]); }
 const patlat = (D, e, n) => { e.al = 1; for (let i = 0; i < n; i++) ekle(D, 'altin', e.x + (i - (n - 1) / 2) * 34, e.at + (i % 2) * 24, { cek: 1 }); D.ev.push(['patla', e]); };
 const gorunen = D => D.L.filter(e => !e.al && engel(e) && e.at > D.y - 260 && e.at < D.y + 1050);
 function can(D) { gorunen(D).forEach(e => patlat(D, e, e.t === 'kaya' ? 4 : 3)); if (sur(D, 'Hazine Çanı')) ekle(D, 'sandik', D.r() < .5 ? -132 : 132, D.y + 900, {}); D.ev.push(['can']); }
@@ -106,7 +109,7 @@ export function secenek(D) { // 3 kart: eş tamamlayan ve eldeki kartlar daha ol
 function vur(D, e) {
   if (D.aki > 0 && sur(D, 'Torpido')) { patlat(D, e, 5); return; }
   if (D.kal > 0) { D.kal--; D.inv = 1.4; D.z.kal = 0; D.ev.push(['kirildi', e]); if (sur(D, 'Dikenli Kabuk')) { if (D.kop > 0) kac(D); gorunen(D).filter(q => q.at < D.y + 700).forEach(q => patlat(D, q, 3)); } else if (e.t !== 'kaya') e.al = 1; return; }
-  D.carp++; if (D.kop > 0) { D.st = 'bitti'; D.neden = 'kopek'; D.ev.push(['yakalandi']); return; }
+  D.siy = 0; D.carp++; if (D.kop > 0) { D.st = 'bitti'; D.neden = 'kopek'; D.ev.push(['yakalandi']); return; }
   D.kop = 7 - (D.k.kab ? [2, 3.5, 5][D.k.kab - 1] : 0); D.yav = 1; D.inv = 1.6; if (e.t !== 'kaya') e.al = 1; D.ev.push(['carpti', e]);
 }
 const kac = D => { D.kop = 0; D.s.kac++; D.ev.push(['kacti']); };
@@ -126,7 +129,7 @@ export function adim(D, dt) { // hx: parmağın istediği yer
   const R = 62 + D.g.cek + (k.mik ? [110, 170, 240][k.mik - 1] : 0) + (D.aki > 0 ? 130 : 0); D.cekR = R;
   for (const e of D.L) { if (e.al) continue; if (e.sal) e.x = e.hx + Math.sin(e.f + e.at * .004 + D.y * .0045) * e.sal;
     const dx = D.x - e.x, dy = D.y - e.at, d = Math.hypot(dx, dy);
-    if (engel(e)) { if (e.at < D.y + 200 && e.at > D.y - 200 && carpar(e, D.x, D.y)) { if (D.aki > 0 && sur(D, 'Torpido')) vur(D, e); else if (!akt) { vur(D, e); if (D.st !== 'dal') return; } } continue; }
+    if (engel(e)) { if (e.at < D.y + 200 && e.at > D.y - 200 && carpar(e, D.x, D.y)) { if (D.aki > 0 && sur(D, 'Torpido')) vur(D, e); else if (!akt) { vur(D, e); if (D.st !== 'dal') return; } } else if (!e.gec && !akt) { if (Math.abs(e.at - D.y) < 150 && carpar(e, D.x, D.y, 32 + SIY)) e.yk = 1; } if (!e.gec && e.at < D.y - 110) { e.gec = 1; if (e.yk && !e.al && !akt) siyir(D, e); } continue; }
     if (e.t === 'altin' && (e.cek || (d < R && R > 62))) { e.cek = (e.cek || 0) + dt; const h = (420 + e.cek * 2400 + D.v * .6) * dt; if (d < h + 40) { al(D, e); continue; } e.x += dx / d * h; e.at += dy / d * h; e.ac = Math.atan2(dy, dx); }
     if (d < TOP[e.t]) { al(D, e); continue; }
     if (k.pri && Math.hypot(-D.x - e.x, dy) < TOP[e.t] && (e.t === 'altin' || (k.pri > 1 && (e.t === 'kupa' || e.t === 'kizil')) || (k.pri > 2 && e.t === 'hava'))) al(D, e, 1);

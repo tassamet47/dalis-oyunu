@@ -1,12 +1,16 @@
 // Oyun kuralları: ekrandan bağımsız, testler de bunu kullanır
-import { SAHNE, ILK, TEMPO } from './sahneler.js?v=9';
+import { SAHNE, ILK, TEMPO } from './sahneler.js?v=10';
 export const ALAN = 720, SUT = 132, MET = 60, kol = c => (c - 2) * SUT, SINIR = 306;
 export const BOLGE = [
   { ad: 'Meridyen Gemisi', art: 'meridian', muz: 'meridian', m: 0, ton: [.05, .42, .45] }, { ad: 'Tuz Yük Gemisi', art: 'saltworks', muz: 'saltworks', m: 300, ton: [.05, .33, .35] },
   { ad: 'Batık Çan', art: 'bellwreck', muz: 'bell', m: 700, ton: [.03, .27, .38] }, { ad: 'Fener Bacası', art: 'lanternvent', muz: 'lantern', m: 1200, ton: [.04, .27, .33] },
   { ad: 'Cam Bahçe', art: 'glassgarden', muz: 'glass', m: 1800, ton: [.05, .25, .38] }, { ad: 'Ay İzi Resifi', art: 'moonwake', muz: 'moonwake', m: 2500, ton: [.04, .16, .42] }];
-export const DONGU = 3300; // bu derinlikten sonra bölgeler baştan döner
-export const bolge = m => { const d = m % DONGU; let i = 0; BOLGE.forEach((b, k) => { if (d >= b.m) i = k; }); const son = BOLGE[i + 1]?.m ?? DONGU; return { i, p: (d - BOLGE[i].m) / (son - BOLGE[i].m), kalan: son - d }; };
+// Haritalar akış gibi alt alta dizilir: biri bitince sıradaki gelir. Altı çizim bitince aynı çizimler yeni renkle döner, sonu yok
+const HTON = [[0, ''], [.95, 'Mavi '], [4.75, 'Yeşil '], [1.9, 'Mor ']];
+export const hBoy = n => Math.min(900, 200 + n * 70), hBas = n => { let m = 0; for (let i = 0; i < n; i++) m += hBoy(i); return m; };
+export const harita = n => { const tur = n / 6 | 0, h = HTON[tur % 4], b = BOLGE[n % 6]; return { n, i: n % 6, ad: h[1] + b.ad + (tur > 3 ? ' ' + (1 + (tur / 4 | 0)) : ''), muz: b.muz, ton: b.ton, hu: h[0], boy: hBoy(n) }; };
+export const bolge = m => { let n = 0, b = 0; while (m >= b + hBoy(n)) b += hBoy(n++); return { n, i: n % 6, p: (m - b) / hBoy(n), kalan: b + hBoy(n) - m }; };
+export const hOdul = n => ({ altin: 60 + n * 40, inci: n % 3 === 2 ? 1 : 0 });
 // Kartlar: d(sv) tek kısa cümle. es: komboyu açan eş kart
 export const KART = {
   mik: { ad: 'Mıknatıs', art: 'card-5', es: 'eld', d: () => 'Altınları kendine çeker' },
